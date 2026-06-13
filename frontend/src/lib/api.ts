@@ -1,0 +1,17 @@
+import axios from 'axios';
+import { supabase } from './supabase';
+
+const api = axios.create({ baseURL: '/api' });
+
+api.interceptors.request.use(async (config) => {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (session?.access_token) config.headers.Authorization = `Bearer ${session.access_token}`;
+  return config;
+});
+
+api.interceptors.response.use(
+  res => res,
+  err => { console.error('[API]', err.response?.data || err.message); return Promise.reject(err); }
+);
+
+export default api;
